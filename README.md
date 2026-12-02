@@ -1,54 +1,36 @@
-# ClipForge AI
+# ClipForge AI — Automatic Viral Clip Editor
 
-A modular video-clipping workflow that brings together:
+A self-hosted, iPhone-friendly video clipping MVP for GitHub Codespaces.
 
-1. **yt-dlp** — download source videos from supported URLs.
-2. **ClipsAI** — identify candidate moments and create vertical 9:16 clips.
-3. **Postiz** — prepare and schedule approved clips to connected social accounts.
+## What works in this release
+- Upload MP4, MOV, MKV, WebM or M4V videos (1 GB maximum).
+- Download a public source URL through yt-dlp where the source permits it.
+- Transcribe speech locally with faster-whisper (no paid API key).
+- Rank candidate moments using transcript hooks, emotional words and emphatic punctuation.
+- Render up to five 35-second vertical 9:16 MP4 clips with burned-in subtitles and normalized audio.
+- Download the finished clips from the mobile-friendly dashboard.
 
-## Project status
+**Honest scope:** this first release is an automatic transcript-based highlight editor, not a trained virality predictor. It does not yet perform visual scene understanding, face tracking, background separation, advanced motion graphics, or CapCut project export. It centre-crops video. Those are future phases. It does not auto-publish to social accounts.
 
-This repository currently contains the orchestration plan and starter structure. The upstream projects are intentionally kept separate; their source code has not yet been copied into this repository.
+## Launch on iPhone with Codespaces
+1. Open [ClipForge AI on GitHub](https://github.com/Drexyrn/ClipForge-AI).
+2. Tap **Code → Codespaces → Create codespace on main** (or [open the Codespaces creation page](https://github.com/codespaces/new?repo=Drexyrn/ClipForge-AI)).
+3. Wait for the dev container to install FFmpeg and Python packages.
+4. In the Codespaces terminal, run:
+   `uvicorn app.main:app --host 0.0.0.0 --port 8000`
+5. Open the **Ports** tab, make port **8000** public/private as you prefer, then tap its forwarded HTTPS URL.
 
-## Planned workflow
-
-```text
-Video URL
-   |
-   v
-yt-dlp download
-   |
-   v
-ClipsAI moment detection + vertical reframing
-   |
-   v
-Review / approval
-   |
-   v
-Postiz scheduling
-   |
-   v
-Connected social channels
+If automatic setup does not run:
+```bash
+sudo apt-get update && sudo apt-get install -y ffmpeg
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-## Important safety defaults
+The first transcription downloads the Whisper model. Default: `base`. For a faster but less accurate test, run `WHISPER_MODEL=tiny uvicorn app.main:app --host 0.0.0.0 --port 8000`.
 
-- No social account is connected by this repository.
-- No clip is published automatically without an explicit approval step.
-- Credentials and API tokens must be supplied through environment variables or a secrets manager. Never commit them.
-- Downloads and generated clips are local working files and should not be committed.
-
-## Planned layout
-
-- `orchestrator/` — workflow coordination and configuration.
-- `downloads/` — downloaded source media (git-ignored).
-- `clips/` — generated vertical clips (git-ignored).
-- `docs/` — setup and integration notes.
-
-## Upstream projects
-
-- yt-dlp: https://github.com/yt-dlp/yt-dlp
-- ClipsAI: https://github.com/ClipsAI/clipsai
-- Postiz: https://github.com/gitroomhq/postiz-app
-
-See [docs/INTEGRATION_PLAN.md](docs/INTEGRATION_PLAN.md) for the integration sequence.
+## Processing notes
+- Keep the Codespace running while processing. CPU transcription can take a while, especially on long footage.
+- Job state is currently in memory and resets when the server restarts; generated files are stored under the ignored `clips/` directory.
+- URL support depends on yt-dlp and the source website. Only download and edit content you own or are authorized to use.
+- Nothing is published to social accounts. No secrets or paid API credentials are required.
