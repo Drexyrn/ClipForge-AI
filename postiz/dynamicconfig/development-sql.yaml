@@ -1,2 +1,7 @@
-# Temporal development defaults for the local Codespaces test stack.
-# This is not a production configuration.
+limit.maxIDLength:
+  - value: 255
+    constraints: {}
+
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: true # Development only; do not enable in production.
+    constraints: {}
